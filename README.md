@@ -91,7 +91,3 @@ pytest --cov=. --cov-report=term-missing
 ```
 
 ---
-
-## Declaração de Uso de IA
-Durante o desenvolvimento deste projeto final, utilizei o Gemini como apoio técnico para revisar a separação entre testes unitários e de integração com `pytest`, estruturar o gerenciamento de sessão do SQLAlchemy e conferir a documentação no padrão OpenAPI. Todo o código, modelagem de dados e execução dos testes foram revisados e validados por mim.
-*(Link da conversa: [inserir link compartilhável aqui])*
