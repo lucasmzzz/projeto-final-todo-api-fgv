@@ -25,6 +25,10 @@ class TestIntegrationAPI:
         resp = client.post("/todos", json={"titulo": "AB"})
         assert resp.status_code == 422
 
+    def test_criar_tarefa_apenas_espacos_retorna_422(self, client):
+        resp = client.post("/todos", json={"titulo": "   "})
+        assert resp.status_code == 422
+
     def test_buscar_tarefa_inexistente_retorna_404(self, client):
         resp = client.get("/todos/9999")
         assert resp.status_code == 404
@@ -43,6 +47,22 @@ class TestIntegrationAPI:
 
         resp_404 = client.put("/todos/9999", json={"concluida": True})
         assert resp_404.status_code == 404
+
+    def test_atualizar_titulo_nulo_retorna_422(self, client, tarefa_payload):
+        criada = client.post("/todos", json=tarefa_payload).json()
+        resp = client.put(f"/todos/{criada['id']}", json={"titulo": None})
+        assert resp.status_code == 422
+
+    def test_atualizar_concluida_nula_retorna_422(self, client, tarefa_payload):
+        criada = client.post("/todos", json=tarefa_payload).json()
+        resp = client.put(f"/todos/{criada['id']}", json={"concluida": None})
+        assert resp.status_code == 422
+
+    def test_atualizar_descricao_para_nulo_e_permitido(self, client, tarefa_payload):
+        criada = client.post("/todos", json=tarefa_payload).json()
+        resp = client.put(f"/todos/{criada['id']}", json={"descricao": None})
+        assert resp.status_code == 200
+        assert resp.json()["descricao"] is None
 
     def test_deletar_tarefa_e_confirmar_remocao(self, client, tarefa_payload):
         criada = client.post("/todos", json=tarefa_payload).json()

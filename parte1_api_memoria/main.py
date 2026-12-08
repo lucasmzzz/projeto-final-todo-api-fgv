@@ -9,7 +9,7 @@
 from datetime import datetime, timezone
 from typing import Dict, List, Optional
 from fastapi import FastAPI, HTTPException, Query, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 app = FastAPI(
     title="API Todo List - Parte 1 (Em Memória)",
@@ -40,6 +40,21 @@ class TodoBase(BaseModel):
         description="Indica se a tarefa foi concluída.",
     )
 
+    @field_validator("titulo", mode="before")
+    @classmethod
+    def normalizar_titulo(cls, v):
+        if isinstance(v, str):
+            v = v.strip()
+        return v
+
+    @field_validator("descricao", mode="before")
+    @classmethod
+    def normalizar_descricao(cls, v):
+        if isinstance(v, str):
+            v = v.strip()
+            return v or None
+        return v
+
 
 class TodoCreate(TodoBase):
     pass
@@ -49,6 +64,29 @@ class TodoUpdate(BaseModel):
     titulo: Optional[str] = Field(default=None, min_length=3, max_length=120)
     descricao: Optional[str] = Field(default=None, max_length=500)
     concluida: Optional[bool] = None
+
+    @field_validator("titulo", mode="before")
+    @classmethod
+    def normalizar_titulo_update(cls, v):
+        if isinstance(v, str):
+            v = v.strip()
+        return v
+
+    @field_validator("descricao", mode="before")
+    @classmethod
+    def normalizar_descricao_update(cls, v):
+        if isinstance(v, str):
+            v = v.strip()
+            return v or None
+        return v
+
+    @field_validator("titulo", "concluida")
+    @classmethod
+    def proibir_nulo_explicito(cls, v):
+        # Roda apenas quando o campo é enviado explicitamente no payload.
+        if v is None:
+            raise ValueError("Campo não pode ser nulo.")
+        return v
 
 
 class TodoResponse(TodoBase):
@@ -107,8 +145,8 @@ def criar_todo(todo: TodoCreate):
     global _next_id
     nova_tarefa = TodoResponse(
         id=_next_id,
-        titulo=todo.titulo.strip(),
-        descricao=todo.descricao.strip() if todo.descricao else None,
+        titulo=todo.titulo,
+        descricao=todo.descricao,
         concluida=todo.concluida,
         data_criacao=datetime.now(timezone.utc),
     )
@@ -150,11 +188,6 @@ def atualizar_todo(todo_id: int, dados: TodoUpdate):
         )
 
     atualizacoes = dados.model_dump(exclude_unset=True)
-    if "titulo" in atualizacoes and atualizacoes["titulo"] is not None:
-        atualizacoes["titulo"] = atualizacoes["titulo"].strip()
-    if "descricao" in atualizacoes and atualizacoes["descricao"] is not None:
-        atualizacoes["descricao"] = atualizacoes["descricao"].strip()
-
     tarefa_atualizada = tarefa.model_copy(update=atualizacoes)
     _todos_db[todo_id] = tarefa_atualizada
     return tarefa_atualizada

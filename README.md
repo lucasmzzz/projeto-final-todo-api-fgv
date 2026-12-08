@@ -45,7 +45,7 @@ ProjetoFinal_TodoAPI_LucasLima/
 | Método | Rota | Descrição | Status HTTP |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/` | Rota inicial (healthcheck e metadados da API) | `200 OK` |
-| `GET` | `/todos` | Lista tarefas (suporta filtro `?concluida=true/false` e paginação) | `200 OK` |
+| `GET` | `/todos` | Lista tarefas (Parte 1: filtro `?concluida=true/false`; Parte 2: filtro + `skip`/`limit`) | `200 OK` |
 | `POST` | `/todos` | Cria uma nova tarefa validada via Pydantic | `201 Created` / `422` |
 | `GET` | `/todos/{todo_id}` | Busca uma tarefa específica pelo ID | `200 OK` / `404 Not Found` |
 | `PUT` | `/todos/{todo_id}` | Atualiza os dados de uma tarefa existente | `200 OK` / `404` / `422` |

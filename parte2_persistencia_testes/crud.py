@@ -11,8 +11,8 @@ import schemas
 
 def create_todo(db: Session, todo: schemas.TodoCreate) -> models.TodoModel:
     db_todo = models.TodoModel(
-        titulo=todo.titulo.strip(),
-        descricao=todo.descricao.strip() if todo.descricao else None,
+        titulo=todo.titulo,
+        descricao=todo.descricao,
         concluida=todo.concluida,
     )
     db.add(db_todo)
@@ -44,8 +44,6 @@ def update_todo(
 ) -> models.TodoModel:
     update_data = updates.model_dump(exclude_unset=True)
     for field, value in update_data.items():
-        if isinstance(value, str):
-            value = value.strip()
         setattr(db_todo, field, value)
     db.commit()
     db.refresh(db_todo)

@@ -50,6 +50,19 @@ class TestUnitCrud:
         assert atualizada.descricao == "Descrição Original"
         assert atualizada.concluida is True
 
+    def test_update_todo_permite_limpar_descricao(self, db_session):
+        tarefa = crud.create_todo(
+            db_session,
+            schemas.TodoCreate(titulo="Tarefa com descrição", descricao="Algo aqui"),
+        )
+        atualizada = crud.update_todo(
+            db_session,
+            tarefa,
+            schemas.TodoUpdate(descricao=None),
+        )
+        assert atualizada.descricao is None
+        assert atualizada.titulo == "Tarefa com descrição"
+
     def test_delete_todo_remove_registro(self, db_session):
         tarefa = crud.create_todo(db_session, schemas.TodoCreate(titulo="Remover tarefa"))
         crud.delete_todo(db_session, tarefa)
@@ -61,3 +74,23 @@ class TestUnitSchemas:
     def test_titulo_muito_curto_gera_erro_validacao(self):
         with pytest.raises(ValidationError):
             schemas.TodoCreate(titulo="Oi")
+
+    def test_titulo_apenas_espacos_gera_erro_validacao(self):
+        with pytest.raises(ValidationError):
+            schemas.TodoCreate(titulo="   ")
+
+    def test_update_titulo_nulo_explicito_gera_erro(self):
+        with pytest.raises(ValidationError):
+            schemas.TodoUpdate(titulo=None)
+
+    def test_update_concluida_nulo_explicito_gera_erro(self):
+        with pytest.raises(ValidationError):
+            schemas.TodoUpdate(concluida=None)
+
+    def test_update_permite_descricao_nula(self):
+        dados = schemas.TodoUpdate(descricao=None)
+        assert dados.model_dump(exclude_unset=True) == {"descricao": None}
+
+    def test_update_sem_campos_nao_altera(self):
+        dados = schemas.TodoUpdate()
+        assert dados.model_dump(exclude_unset=True) == {}
